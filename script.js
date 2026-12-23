@@ -1,0 +1,177 @@
+(function () {
+    const WHATSAPP = "919821936866";
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+    /* Mobile menu */
+    const menuBtn = $(".menu-btn");
+    const nav = $(".nav");
+    function setMenu(open) {
+        nav.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+    }
+    menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+    nav.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+    window.addEventListener("pageshow", () => setMenu(false));
+
+    /* Reveal on scroll */
+    const targets = $$("[data-reveal], .plans");
+    if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(entries => entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            en.target.classList.add("in");
+            io.unobserve(en.target);
+        }), { threshold: 0.12 });
+        targets.forEach(t => io.observe(t));
+    } else {
+        targets.forEach(t => t.classList.add("in"));
+    }
+
+    /* Count-up numbers */
+    $$("[data-count]").forEach(el => {
+        if (calm || !("IntersectionObserver" in window)) return;
+        const end = Number(el.dataset.count);
+        const io = new IntersectionObserver(([en]) => {
+            if (!en.isIntersecting) return;
+            io.disconnect();
+            const start = performance.now();
+            (function tick(now) {
+                const t = Math.min(Math.max((now - start) / 1400, 0), 1);
+                el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3))).toLocaleString("en-IN") + "+";
+                if (t < 1) requestAnimationFrame(tick);
+            })(start);
+        }, { threshold: 0.6 });
+        io.observe(el);
+    });
+
+    /* Scroll-linked effects: progress line, spinning plate, opening tiffin */
+    const header = $(".header");
+    const bar = $(".progress");
+    const plate = $(".plate-dish");
+    const stack = $(".stack");
+    let queued = false;
+    function onScroll() {
+        queued = false;
+        const y = window.scrollY;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        header.classList.toggle("scrolled", y > 8);
+        bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+        if (calm) return;
+        if (plate) plate.style.setProperty("--spin", `${y * 0.08}deg`);
+        if (stack) {
+            const top = stack.getBoundingClientRect().top;
+            const open = Math.min(Math.max((innerHeight * 0.85 - top) / (innerHeight * 0.55), 0), 1);
+            stack.style.setProperty("--open", open.toFixed(3));
+        }
+    }
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    onScroll();
+
+    /* Hero photo rotation */
+    const slides = $$(".plate-dish img");
+    if (slides.length > 1 && !calm) {
+        let i = 0;
+        setInterval(() => {
+            slides[i].classList.remove("on");
+            i = (i + 1) % slides.length;
+            slides[i].classList.add("on");
+        }, 4500);
+    }
+
+    /* Testimonial arrows */
+    const quotes = $(".quotes");
+    $$("[data-scroll]").forEach(btn => btn.addEventListener("click", () => {
+        const step = quotes.firstElementChild.offsetWidth + 20;
+        quotes.scrollBy({ left: step * Number(btn.dataset.scroll), behavior: calm ? "auto" : "smooth" });
+    }));
+
+    /* Forms */
+    function check(form) {
+        let first = null;
+        $$("[required]", form).forEach(input => {
+            const bad = !input.value.trim();
+            input.closest(".field").classList.toggle("invalid", bad);
+            input.setAttribute("aria-invalid", String(bad));
+            if (bad && !first) first = input;
+        });
+        return first;
+    }
+    /* Clear a field's error as soon as it is corrected */
+    ["input", "change"].forEach(type => document.addEventListener(type, e => {
+        const t = e.target;
+        if (t.type === "checkbox") { if (t.checked) $("#mealTypeWarning").hidden = true; return; }
+        const field = t.closest && t.closest(".field.invalid");
+        if (!field || !t.value.trim()) return;
+        field.classList.remove("invalid");
+        t.removeAttribute("aria-invalid");
+        const form = t.closest("form");
+        if (!$(".field.invalid", form)) $$(".error:not(#mealTypeWarning)", form).forEach(x => x.hidden = true);
+    }));
+
+    function send(lines) {
+        const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
+        window.open(url, "_blank");
+    }
+
+    const enquiry = $("#enquiryForm");
+    if (enquiry) {
+        enquiry.addEventListener("submit", e => {
+            e.preventDefault();
+            const error = $(".error", enquiry);
+            const first = check(enquiry);
+            error.hidden = !first;
+            if (first) { first.focus(); return; }
+            const v = id => $("#" + id).value.trim();
+            send([
+                "New Enquiry:",
+                `Name: ${v("name")}`,
+                `Phone: ${v("phone")}`,
+                `Location: ${v("location")}`,
+                `Landmark: ${v("landmark")}`,
+                `Meal Type: ${v("mealType")}`,
+                `Meal Preference: ${v("mealPreference")}`
+            ]);
+            enquiry.reset();
+        });
+    }
+
+    const dialog = $("#orderDialog");
+    if (dialog) {
+        const form = $("#mealOrderForm");
+        let meal = "", price = "";
+        $$(".order-btn").forEach(btn => btn.addEventListener("click", () => {
+            meal = btn.dataset.meal;
+            price = btn.dataset.price;
+            $("#orderTitle").textContent = meal;
+            $("#orderPrice").textContent = `Rs.${price}`;
+            dialog.showModal();
+        }));
+        $(".close", dialog).addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            const types = $$("input[type=checkbox]:checked", form).map(c => c.value);
+            const first = check(form);
+            $("#mealTypeWarning").hidden = types.length > 0;
+            $(".error.form-error", form).hidden = !first;
+            if (first) { first.focus(); return; }
+            if (!types.length) { $("input[type=checkbox]", form).focus(); return; }
+            send([
+                "Hello Dhunkee Food & Catering,",
+                `I want to order: ${meal}`,
+                `Price: Rs.${price}`,
+                `Meal Type: ${types.join(", ")}`,
+                `Meal Preference: ${$("#mealPreference").value}`,
+                `Location: ${$("#clientLocation").value.trim()}`,
+                `Landmark: ${$("#landmark").value.trim()}`,
+                "Can you provide me with further details?"
+            ]);
+            form.reset();
+            dialog.close();
+        });
+    }
+})();
