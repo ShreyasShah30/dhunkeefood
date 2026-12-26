@@ -43,18 +43,86 @@
 <div class="extras"><div class="panel" data-reveal="left"><h2>Add-ons</h2><ul class="addons"><li><span>Phulka Roti</span><i></i><b>₹10</b></li><li><span>Jowar Roti</span><i></i><b>₹40</b></li><li><span>Nachni Roti</span><i></i><b>₹40</b></li><li><span>Paratha</span><i></i><b>₹12</b></li><li><span>Thepla</span><i></i><b>₹12</b></li><li><span>Puri</span><i></i><b>₹10</b></li><li><span>Bhakri</span><i></i><b>₹40</b></li><li><span>Rice</span><i></i><b>₹50</b></li><li><span>Vegetable</span><i></i><b>₹50</b></li><li><span>Pulses</span><i></i><b>₹50</b></li><li><span>Dal</span><i></i><b>₹50</b></li><li><span>Kadhi</span><i></i><b>₹50</b></li><li><span>Papad</span><i></i><b>₹10</b></li><li><span>Masala Buttermilk</span><i></i><b>₹40</b></li></ul></div>
 <div class="note" data-reveal="right"><h2>Delivery charges</h2><ul>
 <li>Lunch delivery on Mumbai's Western Line: <strong>₹50</strong> (may vary by location)</li>
-<li>Early lunch or orders on Sundays and holidays: delivered via Porter or Borzo at actual charges</li>
-<li>Chauvihar and dinner orders: delivered via Porter or Borzo across Mumbai at actual delivery cost</li></ul></div></div>
+<li>Early lunch, Sunday and holiday orders, Chauvihar and dinner orders: delivered via Porter or Borzo at actual delivery charges.</li>
+</ul></div></div>
 </div></section>
+
 <dialog id="orderDialog" aria-labelledby="orderTitle">
-<div class="dialog-head"><div><h2 id="orderTitle">Your order</h2><p id="orderPrice"></p></div><button class="close" type="button" aria-label="Close">&times;</button></div>
-<form id="mealOrderForm" novalidate><div class="fields">
-<label class="field full"><span>Delivery location</span><input type="text" id="clientLocation" autocomplete="street-address" placeholder="Needed for exact delivery charges" required></label><label class="field full"><span>Nearby landmark</span><input type="text" id="landmark" autocomplete="off" placeholder="" required></label>
-<fieldset class="full"><legend>Meal type</legend><div class="chips"><label><input type="checkbox" value="Lunch"><span>Lunch</span></label><label><input type="checkbox" value="Chauvihar"><span>Chauvihar</span></label><label><input type="checkbox" value="Dinner"><span>Dinner</span></label></div><p class="error" id="mealTypeWarning" role="alert" hidden>Please select at least one meal type.</p></fieldset>
-<label class="field full"><span>Meal preference</span><select id="mealPreference" required><option value="" disabled selected>Choose</option><option value="Jain">Jain</option><option value="Half-Jain (No Onion &amp; Garlic)">Half-Jain (No Onion &amp; Garlic)</option><option value="Non Jain (Regular)">Non Jain (Regular)</option></select></label>
-<p class="error form-error full" role="alert" hidden>Please fill in the highlighted fields.</p>
-<button class="btn btn-primary full" type="submit">Send order on WhatsApp</button>
-</div></form></dialog>
+    <div class="dialog-head">
+        <div>
+            <h2 id="orderTitle">Your order</h2>
+            <p id="orderPrice"></p>
+        </div>
+        <button class="close" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="mealOrderForm" novalidate>
+        <div class="fields">
+
+            <label class="field full">
+                <span>Name</span>
+                <input type="text" id="clientName" autocomplete="name"
+                       placeholder="Enter your name" required>
+            </label>
+
+            <label class="field full">
+                <span>Delivery location</span>
+                <input type="text" id="clientLocation"
+                       autocomplete="street-address"
+                       placeholder="Needed for exact delivery charges" required>
+            </label>
+
+            <label class="field full">
+                <span>Nearby landmark</span>
+                <input type="text" id="landmark"
+                       autocomplete="off"
+                       placeholder="Enter a nearby landmark" required>
+            </label>
+
+            <fieldset class="full">
+                <legend>Meal type</legend>
+                <div class="chips">
+                    <label><input type="checkbox" value="Lunch"><span>Lunch</span></label>
+                    <label><input type="checkbox" value="Chauvihar"><span>Chauvihar</span></label>
+                    <label><input type="checkbox" value="Dinner"><span>Dinner</span></label>
+                </div>
+                <p class="error" id="mealTypeWarning" role="alert" hidden>
+                    Please select at least one meal type.
+                </p>
+            </fieldset>
+
+            <label class="field full">
+                <span>Meal preference</span>
+                <select id="mealPreference" required>
+                    <option value="" disabled selected>Choose</option>
+                    <option value="Jain">Jain</option>
+                    <option value="Half-Jain (No Onion &amp; Garlic)">Half-Jain (No Onion & Garlic)</option>
+                    <option value="Non Jain (Regular)">Non Jain (Regular)</option>
+                </select>
+            </label>
+
+            <label class="field full">
+                <span>Accompaniment</span>
+                <select id="accompaniment" required>
+                    <option value="" disabled selected>Choose</option>
+                    <option value="Papad">Papad</option>
+                    <option value="Salad">Salad</option>
+                    <option value="None">None</option>
+                </select>
+            </label>
+
+            <p class="error form-error full" role="alert" hidden>
+                Please fill in the highlighted fields.
+            </p>
+
+            <button class="btn btn-primary full" type="submit">
+                Send order on WhatsApp
+            </button>
+
+        </div>
+    </form>
+</dialog>
+
 <section class="cta"><div class="wrap">
   <div data-reveal="left"><h2>Don't wanna cook? Just book!</h2><p>Call or WhatsApp us on +91 98219 36866 or +91 98700 85044.</p></div>
   <div class="actions" data-reveal="right"><a class="btn btn-haldi" href="https://wa.me/919821936866?text=Hi%2C%20I%20would%20like%20to%20enquire%20about%20your%20tiffin%20service." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg> Order on WhatsApp</a><a class="btn btn-ghost" href="tel:+919821936866"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.4.6 3.6.6.6 0 1 .4 1 1v3.5c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.5.6 3.6.1.4 0 .8-.2 1.1z"/></svg> Call us</a></div>
@@ -67,7 +135,7 @@
         <div class="socials"><a href="https://www.facebook.com/share/1AAWU8SKc5/" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/dhunkee_food?igsh=MTFzMm1ybm5yN2ptdw==" target="_blank" rel="noopener">Instagram</a></div></div>
       <div data-reveal style="--d:.1s"><h2>Contact us</h2><ul>
         <li><a href="mailto:dhunkeefnc@gmail.com">dhunkeefnc@gmail.com</a></li>
-        <li><a href="https://maps.app.goo.gl/VNWn2pDiH5GiCFjX7" target="_blank" rel="noopener">B-301, Sweta CHS, Saraswati Baug, Opp. Amboli Railway Crossing, Jogeshwari East, Mumbai 400060, Maharashtra, India</a></li>
+        <li><a href="https://maps.app.goo.gl/VNWn2pDiH5GiCFjX7" target="_blank" rel="noopener">Near Amboli Railway Crossing, Andheri East, Mumbai 400060, Maharashtra, India</a></li>
         <li>Devang Shah: <a href="tel:+919821936866">+91 98219 36866</a></li>
         <li>Pinky Shah: <a href="tel:+919870085044">+91 98700 85044</a></li></ul></div>
       <div data-reveal style="--d:.2s"><h2>Business hours</h2><ul><li>Monday to Sunday: 11 AM to 8 PM</li></ul>
