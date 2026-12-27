@@ -218,7 +218,7 @@
                 `Meal Type: ${types.join(", ")}`,
                 `Meal Preference: ${$("#mealPreference").value}`,
                 `Accompaniment: ${$("#accompaniment").value}`,
-                `Dal Preference: ${$("#dalPreference").value}`,
+                `Dal/Kadhi Preference: ${$("#dalPreference").value}`,
                 "",
                 `Location: ${$("#clientLocation").value.trim()}`,
                 `Landmark: ${$("#landmark").value.trim()}`,
