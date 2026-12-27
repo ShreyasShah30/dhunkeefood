@@ -118,60 +118,137 @@
     }
 
     const enquiry = $("#enquiryForm");
+
     if (enquiry) {
         enquiry.addEventListener("submit", e => {
             e.preventDefault();
+
             const error = $(".error", enquiry);
             const first = check(enquiry);
+
             error.hidden = !first;
-            if (first) { first.focus(); return; }
+
+            if (first) {
+                first.focus();
+                return;
+            }
+
             const v = id => $("#" + id).value.trim();
-            send([
-                "New Enquiry:",
+
+            const enquiryType = v("enquiryType");
+
+            const message = [
+                "New Enquiry - Dhunkee Food & Catering",
+                "",
                 `Name: ${v("name")}`,
                 `Phone: ${v("phone")}`,
+                "",
+                `Enquiry Type: ${enquiryType}`,
                 `Location: ${v("location")}`,
-                `Landmark: ${v("landmark")}`,
+                `Nearby Landmark: ${v("landmark")}`,
+                `Required Date: ${v("requiredDate")}`,
+                ...( ["Catering", "Food on Train"].includes(enquiryType)
+                    ? [`Number of People: ${v("peopleCount")}`]
+                    : [] ),
+                "",
                 `Meal Type: ${v("mealType")}`,
-                `Meal Preference: ${v("mealPreference")}`
-            ]);
+                `Meal Preference: ${v("mealPreference")}`,
+                "",
+                `Additional Requirements: ${v("additionalRequirements") || "None"}`
+            ];
+
+            send(message);
             enquiry.reset();
+
+            // Reset conditional field visibility
+            $("#peopleCountField").hidden = true;
+            $("#peopleCount").required = false;
         });
     }
 
     const dialog = $("#orderDialog");
+
     if (dialog) {
         const form = $("#mealOrderForm");
         let meal = "", price = "";
+
         $$(".order-btn").forEach(btn => btn.addEventListener("click", () => {
             meal = btn.dataset.meal;
             price = btn.dataset.price;
+
             $("#orderTitle").textContent = meal;
             $("#orderPrice").textContent = `Rs.${price}`;
+
             dialog.showModal();
         }));
+
         $(".close", dialog).addEventListener("click", () => dialog.close());
-        dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+        dialog.addEventListener("click", e => {
+            if (e.target === dialog) dialog.close();
+        });
+
         form.addEventListener("submit", e => {
             e.preventDefault();
-            const types = $$("input[type=checkbox]:checked", form).map(c => c.value);
+
+            const types = $$('input[type="checkbox"]:checked', form)
+                .map(c => c.value);
+
             const first = check(form);
+
             $("#mealTypeWarning").hidden = types.length > 0;
             $(".error.form-error", form).hidden = !first;
-            if (first) { first.focus(); return; }
-            if (!types.length) { $("input[type=checkbox]", form).focus(); return; }
+
+            if (first) {
+                first.focus();
+                return;
+            }
+
+            if (!types.length) {
+                $('input[type="checkbox"]', form).focus();
+                return;
+            }
+
             send([
                 "Hello Dhunkee Food & Catering,",
+                "",
                 `I want to order: ${meal}`,
                 `Price: Rs.${price}`,
+                "",
                 `Meal Type: ${types.join(", ")}`,
                 `Meal Preference: ${$("#mealPreference").value}`,
+                `Accompaniment: ${$("#accompaniment").value}`,
+                `Dal Preference: ${$("#dalPreference").value}`,
+                "",
                 `Location: ${$("#clientLocation").value.trim()}`,
                 `Landmark: ${$("#landmark").value.trim()}`,
+                "",
                 "Can you provide me with further details?"
             ]);
+
             form.reset();
             dialog.close();
+        });
+    }
+
+    const enquiryType = $("#enquiryType");
+    const peopleCountField = $("#peopleCountField");
+    const peopleCount = $("#peopleCount");
+
+    if (enquiryType && peopleCountField) {
+        enquiryType.addEventListener("change", () => {
+            const showPeopleCount = ["Catering", "Food on Train"]
+                .includes(enquiryType.value);
+
+            peopleCountField.hidden = !showPeopleCount;
+
+            peopleCount.required = showPeopleCount;
+
+            if (!showPeopleCount) {
+                peopleCount.value = "";
+                peopleCount.classList.remove("invalid");
+                peopleCount.removeAttribute("aria-invalid");
+            }
         });
     }
 })();
