@@ -22,7 +22,9 @@
         "assets/web/fssai-logo.webp",
         "assets/web/hd_bg7.webp",
         "assets/web/hd_bg10.webp",
-        "assets/web/whatsapp.webp"
+        "assets/web/whatsapp.webp",
+        "assets/web/pinky.webp",
+        "assets/web/devang.webp"
     ];
 
     // Preload a single image
