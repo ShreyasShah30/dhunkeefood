@@ -1,4 +1,92 @@
 (function () {
+     // Images required immediately on the homepage
+    const priorityImages = [
+        "assets/web/hd_bg2.webp",
+        "assets/web/hd_bg3.webp",
+        "assets/web/hd_bg4.webp",
+        "assets/web/hd_bg1.webp"
+    ];
+
+    // Important meal images - preload for Meal Plans page
+    const mealImages = [
+        "assets/web/champ_meal.webp",
+        "assets/web/champion_meal.webp",
+        "assets/web/little_champ_meal.webp",
+        "assets/web/superior_meal.webp",
+        "assets/web/super_meal.webp",
+        "assets/web/semi_meal.webp"
+    ];
+
+    // Other homepage images
+    const secondaryImages = [
+        "assets/web/fssai-logo.webp",
+        "assets/web/hd_bg7.webp",
+        "assets/web/hd_bg10.webp",
+        "assets/web/whatsapp.webp"
+    ];
+
+    // Preload a single image
+    function preloadImage(src) {
+
+        return new Promise((resolve) => {
+
+            const img = new Image();
+
+            img.onload = resolve;
+            img.onerror = resolve;
+
+            img.src = src;
+
+        });
+
+    }
+
+    // Preload images in controlled batches
+    async function preloadBatch(images, batchSize = 3) {
+
+        for (let i = 0; i < images.length; i += batchSize) {
+
+            const batch = images.slice(i, i + batchSize);
+
+            await Promise.all(
+                batch.map(src => preloadImage(src))
+            );
+
+        }
+
+    }
+
+    // Start preloading
+    async function startPreloading() {
+
+        // 1. Homepage hero images first
+        await preloadBatch(priorityImages, 4);
+
+        // 2. Meal plan images
+        await preloadBatch(mealImages, 3);
+
+        // 3. Secondary homepage images
+        await preloadBatch(secondaryImages, 3);
+
+    }
+
+    // Wait until the homepage has loaded
+    window.addEventListener("load", () => {
+
+        if ("requestIdleCallback" in window) {
+
+            requestIdleCallback(() => {
+                startPreloading();
+            });
+
+        } else {
+
+            setTimeout(startPreloading, 1000);
+
+        }
+
+    });
+
     const WHATSAPP = "919821936866";
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const $ = (s, el = document) => el.querySelector(s);
