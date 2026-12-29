@@ -299,19 +299,31 @@
                 return;
             }
 
+            // Capture all customer details
+            const name = $("#clientName").value.trim();
+            const location = $("#clientLocation").value.trim();
+            const landmark = $("#landmark").value.trim();
+            const mealPreference = $("#mealPreference").value;
+            const accompaniment = $("#accompaniment").value;
+            const dalPreference = $("#dalPreference").value;
+
+            // Prepare WhatsApp message
             send([
                 "Hello Dhunkee Food & Catering,",
                 "",
-                `I want to order: ${meal}`,
+                "I would like to place an order.",
+                "",
+                `Name: ${name}`,
+                `Meal: ${meal}`,
                 `Price: Rs.${price}`,
                 "",
                 `Meal Type: ${types.join(", ")}`,
-                `Meal Preference: ${$("#mealPreference").value}`,
-                `Accompaniment: ${$("#accompaniment").value}`,
-                `Dal/Kadhi Preference: ${$("#dalPreference").value}`,
+                `Meal Preference: ${mealPreference}`,
+                `Accompaniment: ${accompaniment}`,
+                `Dal/Kadhi Preference: ${dalPreference}`,
                 "",
-                `Location: ${$("#clientLocation").value.trim()}`,
-                `Landmark: ${$("#landmark").value.trim()}`,
+                `Delivery Location: ${location}`,
+                `Nearby Landmark: ${landmark}`,
                 "",
                 "Can you provide me with further details?"
             ]);
