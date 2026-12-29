@@ -204,7 +204,7 @@
 
     function send(lines) {
         const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
-        window.open(url, "_blank");
+        window.open(url, "_blank", "noopener,noreferrer");
     }
 
     const enquiry = $("#enquiryForm");
@@ -213,15 +213,35 @@
         enquiry.addEventListener("submit", e => {
             e.preventDefault();
 
-            const error = $(".error", enquiry);
+            const error = $(".error[role='alert']", enquiry);
             const first = check(enquiry);
 
-            error.hidden = !first;
+            // Validate meal type separately
+            const selectedMealTypes = $$(
+                'input[name="mealType"]:checked',
+                enquiry
+            ).map(input => input.value);
 
-            if (first) {
-                first.focus();
+            const mealWarning = $("#mealTypeWarning");
+
+            mealWarning.hidden = selectedMealTypes.length > 0;
+
+            if (first || selectedMealTypes.length === 0) {
+                error.hidden = !first;
+
+                if (first) {
+                    first.focus();
+                } else {
+                    $("#mealTypeField").scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                }
+
                 return;
             }
+
+            error.hidden = true;
 
             const v = id => $("#" + id).value.trim();
 
@@ -237,22 +257,21 @@
                 `Location: ${v("location")}`,
                 `Nearby Landmark: ${v("landmark")}`,
                 `Required Date: ${v("requiredDate")}`,
-                ...( ["Catering", "Food on Train"].includes(enquiryType)
+
+                ...(["Catering", "Food on Train"].includes(enquiryType)
                     ? [`Number of People: ${v("peopleCount")}`]
-                    : [] ),
+                    : []),
+
                 "",
-                `Meal Type: ${v("mealType")}`,
+                `Meal Type: ${selectedMealTypes.join(", ")}`,
                 `Meal Preference: ${v("mealPreference")}`,
                 "",
-                `Additional Requirements: ${v("additionalRequirements") || "None"}`
+                `Additional Requirements: ${
+                    v("additionalRequirements") || "None"
+                }`
             ];
 
             send(message);
-            enquiry.reset();
-
-            // Reset conditional field visibility
-            $("#peopleCountField").hidden = true;
-            $("#peopleCount").required = false;
         });
     }
 
